@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Institución Educativa · Sistema Académico</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,900&family=Newsreader:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --tinta:#1f2419;          /* tinta verde oscura */
+  --pizarra:#2d4a3e;        /* verde pizarra */
+  --pizarra-cl:#3d6353;
+  --crema:#f4efe1;          /* papel crema */
+  --crema-2:#ebe3cf;
+  --pergamino:#e8dec5;
+  --ocre:#b07d2b;           /* ocre / sello */
+  --ocre-cl:#cfa055;
+  --vino:#8a3324;           /* rojo corrector */
+  --verde:#3f6f4a;
+  --linea:#cdbf9e;
+  --sombra:rgba(45,74,62,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Newsreader',Georgia,serif;
+  background:var(--crema);
+  color:var(--tinta);
+  /* textura papel */
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(45,74,62,.04) 1px, transparent 0);
+  background-size:22px 22px;
+  overflow:hidden;
+}
+h1,h2,h3,.serif{font-family:'Fraunces',Georgia,serif}
+
+/* ══ LOGIN ══ */
+#login{position:fixed;inset:0;z-index:999;background:
+  linear-gradient(135deg,#243c32 0%,#2d4a3e 55%,#3d6353 100%);
+  display:flex;align-items:center;justify-content:center;padding:24px}
+#login::before{content:"";position:absolute;inset:0;opacity:.07;
+  background-image:repeating-linear-gradient(0deg,#fff 0 1px,transparent 1px 28px);}
+.lcard{position:relative;background:var(--crema);border-radius:4px;
+  padding:0;width:100%;max-width:380px;
+  box-shadow:0 30px 80px rgba(0,0,0,.45);
+  border:1px solid var(--linea)}
+.lcard-top{background:var(--pizarra);padding:34px 32px 28px;text-align:center;
+  border-bottom:3px double var(--ocre-cl)}
+.lcrest{width:62px;height:62px;margin:0 auto 14px;border-radius:50%;
+  background:var(--crema);display:flex;align-items:center;justify-content:center;
+  font-size:30px;border:2px solid var(--ocre-cl);box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.lcard-top .lname{font-family:'Fraunces';font-weight:900;color:var(--crema);
+  font-size:21px;letter-spacing:.5px;line-height:1.15}
+.lcard-top .lsub{font-size:12px;color:var(--ocre-cl);letter-spacing:3px;
+  text-transform:uppercase;margin-top:6px;font-family:'Newsreader'}
+.lcard-body{padding:28px 32px 30px}
+.lcard-body label{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--pizarra);font-weight:600;display:block;margin-bottom:8px;font-family:'Fraunces'}
+#lpin{width:100%;padding:13px 14px;background:#fff;border:1.5px solid var(--linea);
+  border-radius:3px;font-family:'Fraunces';font-size:20px;letter-spacing:5px;
+  text-align:center;color:var(--tinta);outline:none;transition:.2s}
+#lpin:focus{border-color:var(--pizarra);box-shadow:0 0 0 3px rgba(45,74,62,.1)}
+#lpin.bad{border-color:var(--vino);animation:sh .35s}
+@keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.lerr{color:var(--vino);font-size:13px;min-height:20px;margin:8px 0 4px;font-style:italic}
+.lgo{width:100%;padding:13px;margin-top:6px;background:var(--ocre);color:#fff;
+  border:none;border-radius:3px;font-family:'Fraunces';font-weight:600;font-size:15px;
+  letter-spacing:1px;cursor:pointer;transition:.2s}
+.lgo:hover{background:#9a6d22}
+.lhint{text-align:center;font-size:12px;color:#9a8c6a;margin-top:14px;font-style:italic}
+
+/* ══ LAYOUT ══ */
+#app{display:none;height:100vh}
+#app.on{display:grid;grid-template-columns:230px 1fr}
+
+/* sidebar */
+.side{background:var(--pizarra);color:var(--crema);display:flex;flex-direction:column;
+  border-right:3px double var(--ocre-cl)}
+.side-head{padding:24px 20px 20px;border-bottom:1px solid rgba(255,255,255,.12);text-align:center}
+.side-crest{width:54px;height:54px;margin:0 auto 10px;border-radius:50%;background:var(--crema);
+  display:flex;align-items:center;justify-content:center;font-size:26px;border:2px solid var(--ocre-cl)}
+.side-name{font-family:'Fraunces';font-weight:700;font-size:16px;line-height:1.2}
+.side-sub{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--ocre-cl);margin-top:4px}
+.side-nav{flex:1;padding:14px 0;overflow-y:auto}
+.navlink{display:flex;align-items:center;gap:12px;padding:11px 22px;color:rgba(244,239,225,.72);
+  cursor:pointer;font-size:15px;border-left:3px solid transparent;transition:.15s;font-family:'Fraunces';font-weight:500}
+.navlink:hover{background:rgba(255,255,255,.06);color:#fff}
+.navlink.on{background:rgba(176,125,43,.18);border-left-color:var(--ocre-cl);color:#fff}
+.navlink .ic{font-size:18px;width:22px;text-align:center}
+.side-foot{padding:14px 20px;border-top:1px solid rgba(255,255,255,.12)}
+.logout{width:100%;padding:9px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);
+  color:var(--crema);border-radius:3px;cursor:pointer;font-family:'Newsreader';font-size:13px;transition:.15s}
+.logout:hover{background:rgba(138,51,36,.5)}
+
+/* main */
+.main{display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:var(--crema-2);border-bottom:1px solid var(--linea);
+  padding:14px 28px;display:flex;align-items:center;justify-content:space-between}
+.crumb h2{font-family:'Fraunces';font-weight:700;font-size:22px;color:var(--pizarra)}
+.crumb p{font-size:13px;color:#7d7355;font-style:italic;margin-top:1px}
+.topbar-right{display:flex;align-items:center;gap:18px}
+.fecha{text-align:right}
+.fecha .d{font-family:'Fraunces';font-weight:600;font-size:14px;color:var(--pizarra)}
+.fecha .h{font-size:12px;color:#7d7355}
+.who{display:flex;align-items:center;gap:8px;background:var(--pizarra);color:var(--crema);
+  padding:7px 14px;border-radius:30px;font-size:13px;font-family:'Fraunces'}
+
+.scroll{flex:1;overflow-y:auto;padding:28px}
+.view{display:none;animation:fade .3s}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ══ COMPONENTES ══ */
+.secTitle{font-family:'Fraunces';font-weight:600;font-size:13px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--ocre);margin:0 0 16px;display:flex;align-items:center;gap:10px}
+.secTitle::after{content:"";flex:1;height:1px;background:var(--linea)}
+
+/* tarjetas estadísticas */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-bottom:28px}
+.stat{background:var(--crema);border:1px solid var(--linea);border-radius:4px;padding:18px 20px;
+  position:relative;overflow:hidden}
+.stat::before{content:"";position:absolute;top:0;left:0;width:4px;height:100%;background:var(--ocre-cl)}
+.stat .v{font-family:'Fraunces';font-weight:900;font-size:34px;color:var(--pizarra);line-height:1}
+.stat .l{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#7d7355;margin-top:6px}
+.stat .ic{position:absolute;right:16px;top:16px;font-size:24px;opacity:.25}
+
+/* botones */
+.btn{padding:11px 22px;border-radius:3px;border:none;cursor:pointer;font-family:'Fraunces';
+  font-weight:600;font-size:14px;letter-spacing:.5px;transition:.15s}
+.btn-pri{background:var(--pizarra);color:var(--crema)}
+.btn-pri:hover{background:var(--tinta)}
+.btn-ocre{background:var(--ocre);color:#fff}.btn-ocre:hover{background:#9a6d22}
+.btn-ghost{background:transparent;border:1.5px solid var(--linea);color:var(--pizarra)}
+.btn-ghost:hover{background:var(--crema-2)}
+.btn-vino{background:var(--vino);color:#fff}.btn-vino:hover{background:#722a1e}
+.btn-sm{padding:6px 14px;font-size:12px}
+
+.barTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:14px;flex-wrap:wrap}
+.search{flex:1;min-width:200px;padding:10px 14px;border:1.5px solid var(--linea);border-radius:3px;
+  background:#fff;font-family:'Newsreader';font-size:15px;color:var(--tinta);outline:none}
+.search:focus{border-color:var(--pizarra)}
+select.search,input.search{font-family:'Newsreader'}
+
+/* tabla ledger (libro de calificaciones) */
+.ledger{width:100%;border-collapse:collapse;background:var(--crema);border:1px solid var(--linea);border-radius:4px;overflow:hidden}
+.ledger thead th{background:var(--pizarra);color:var(--crema);font-family:'Fraunces';font-weight:600;
+  font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:13px 16px;text-align:left}
+.ledger tbody{}
+.ledger td{padding:13px 16px;border-bottom:1px solid var(--linea);font-size:15px;vertical-align:middle}
+.ledger tr:last-child td{border-bottom:none}
+.ledger tbody tr{transition:.12s}
+.ledger tbody tr:nth-child(even){background:rgba(45,74,62,.025)}
+.ledger tbody tr:hover{background:rgba(176,125,43,.08)}
+.ledger .acts{display:flex;gap:6px;justify-content:flex-end}
+.icobtn{width:30px;height:30px;border-radius:3px;border:1px solid var(--linea);background:var(--crema);
+  cursor:pointer;font-size:14px;display:inline-flex;align-items:center;justify-content:center;transition:.12s}
+.icobtn:hover{background:var(--pizarra);border-color:var(--pizarra)}
+.icobtn.del:hover{background:var(--vino);border-color:var(--vino)}
+
+/* sello / badge */
+.sello{display:inline-block;padding:3px 11px;border-radius:30px;font-size:12px;font-family:'Fraunces';
+  font-weight:600;letter-spacing:.5px}
+.s-apro{background:rgba(63,111,74,.15);color:var(--verde);border:1px solid rgba(63,111,74,.3)}
+.s-repro{background:rgba(138,51,36,.12);color:var(--vino);border:1px solid rgba(138,51,36,.3)}
+.s-none{background:rgba(125,115,85,.12);color:#7d7355;border:1px solid var(--linea)}
+.s-pres{background:rgba(63,111,74,.15);color:var(--verde)}
+.s-aus{background:rgba(138,51,36,.12);color:var(--vino)}
+.s-tard{background:rgba(176,125,43,.16);color:#8a610f}
+.nota-num{font-family:'Fraunces';font-weight:700;font-size:17px}
+.nota-ok{color:var(--verde)}.nota-bad{color:var(--vino)}
+
+/* formulario tipo ficha */
+.ficha{background:var(--crema);border:1px solid var(--linea);border-radius:4px;
+  max-width:680px;position:relative}
+.ficha::before{content:"";position:absolute;left:42px;top:0;bottom:0;width:1px;background:rgba(138,51,36,.2)}
+.ficha-head{background:var(--crema-2);padding:16px 28px;border-bottom:2px solid var(--linea);
+  font-family:'Fraunces';font-weight:700;font-size:17px;color:var(--pizarra)}
+.ficha-body{padding:24px 28px}
+.fg{margin-bottom:18px}
+.fg label{font-family:'Fraunces';font-size:12px;letter-spacing:1px;text-transform:uppercase;
+  color:var(--pizarra);font-weight:600;display:block;margin-bottom:6px}
+.fg input,.fg select{width:100%;padding:11px 14px;border:1.5px solid var(--linea);border-radius:3px;
+  background:#fff;font-family:'Newsreader';font-size:15px;color:var(--tinta);outline:none;transition:.15s}
+.fg input:focus,.fg select:focus{border-color:var(--ocre);box-shadow:0 0 0 3px rgba(176,125,43,.1)}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.ficha-foot{padding:18px 28px;border-top:1px solid var(--linea);display:flex;gap:12px;background:var(--crema-2)}
+
+.empty{text-align:center;padding:60px 20px;color:#9a8c6a;font-style:italic;font-size:16px}
+.empty .big{font-size:42px;margin-bottom:12px;opacity:.5}
+
+/* reportes */
+.repGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:20px}
+.rep{background:var(--crema);border:1px solid var(--linea);border-radius:4px;padding:20px;position:relative}
+.rep-n{position:absolute;top:-12px;left:18px;width:30px;height:30px;background:var(--ocre);color:#fff;
+  border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Fraunces';
+  font-weight:700;font-size:14px;box-shadow:0 3px 8px rgba(176,125,43,.4)}
+.rep h3{font-family:'Fraunces';font-weight:600;font-size:16px;color:var(--pizarra);margin:6px 0 16px}
+.bar{margin-bottom:11px}
+.bar-l{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+.bar-l .nm{color:var(--tinta)}.bar-l .vl{font-family:'Fraunces';font-weight:600;color:var(--pizarra)}
+.bar-t{height:7px;background:var(--crema-2);border-radius:4px;overflow:hidden;border:1px solid var(--linea)}
+.bar-f{height:100%;border-radius:4px}
+.repBig{text-align:center;padding:10px 0}
+.repBig .num{font-family:'Fraunces';font-weight:900;font-size:60px;color:var(--pizarra);line-height:1}
+.repBig .cap{font-size:14px;color:#7d7355;margin-top:8px;font-style:italic}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cbox{border-radius:4px;padding:18px;text-align:center}
+.cbox .n{font-family:'Fraunces';font-weight:900;font-size:36px;line-height:1}
+.cbox .c{font-size:12px;letter-spacing:1px;text-transform:uppercase;margin-top:6px;font-family:'Fraunces';font-weight:600}
+.listrep{font-size:14px}
+.listrep .li{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--linea)}
+.listrep .li:last-child{border:none}
+
+/* toast */
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--pizarra);color:var(--crema);padding:13px 24px;border-radius:3px;
+  font-family:'Fraunces';font-size:14px;z-index:1200;opacity:0;transition:.3s;pointer-events:none;
+  box-shadow:0 10px 30px rgba(0,0,0,.3);border-left:4px solid var(--ocre-cl)}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* modal */
+.mbg{display:none;position:fixed;inset:0;background:rgba(31,36,25,.55);z-index:1100;
+  align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(2px)}
+.mbg.on{display:flex}
+.mcard{background:var(--crema);border-radius:4px;max-width:480px;width:100%;max-height:85vh;overflow-y:auto;
+  border:1px solid var(--linea);box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.mcard-head{background:var(--pizarra);color:var(--crema);padding:18px 24px;font-family:'Fraunces';
+  font-weight:700;font-size:18px;display:flex;justify-content:space-between;align-items:center}
+.mcard-head .x{background:none;border:none;color:var(--crema);font-size:22px;cursor:pointer;opacity:.8}
+.mcard-body{padding:24px}
+.mcard-foot{padding:0 24px 24px;display:flex;gap:10px}
+.mcard-foot .btn{flex:1}
+.detail-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--linea);font-size:15px}
+.detail-row:last-child{border:none}
+.detail-row .k{color:#7d7355;font-style:italic}
+.detail-row .v{font-family:'Fraunces';font-weight:600;color:var(--tinta)}
+
+.scroll::-webkit-scrollbar,.side-nav::-webkit-scrollbar{width:9px}
+.scroll::-webkit-scrollbar-thumb{background:var(--linea);border-radius:5px}
+</style>
+</head>
+<body>
+
+<!-- ════ LOGIN ════ -->
+<div id="login">
+  <div class="lcard">
+    <div class="lcard-top">
+      <div class="lcrest">🎓</div>
+      <div class="lname">Institución Educativa</div>
+      <div class="lsub">Sistema Académico</div>
+    </div>
+    <div class="lcard-body">
+      <label>Clave de acceso</label>
+      <input id="lpin" type="password" placeholder="••••" maxlength="12" autocomplete="off">
+      <div class="lerr" id="lerr"></div>
+      <button class="lgo" onclick="entrar()">Ingresar al sistema</button>
+      <div class="lhint">Acceso exclusivo del personal docente y administrativo</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ APP ════ -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <aside class="side">
+    <div class="side-head">
+      <div class="side-crest">🎓</div>
+      <div class="side-name">Institución<br>Educativa</div>
+      <div class="side-sub">Sistema Académico</div>
+    </div>
+    <nav class="side-nav" id="nav">
+      <div class="navlink on" data-v="inicio" onclick="nav('inicio')"><span class="ic">📖</span> Inicio</div>
+      <div class="navlink" data-v="estudiantes" onclick="nav('estudiantes')"><span class="ic">🧑‍🎓</span> Estudiantes</div>
+      <div class="navlink" data-v="docentes" onclick="nav('docentes')"><span class="ic">👩‍🏫</span> Docentes</div>
+      <div class="navlink" data-v="materias" onclick="nav('materias')"><span class="ic">📚</span> Materias</div>
+      <div class="navlink" data-v="notas" onclick="nav('notas')"><span class="ic">✒️</span> Calificaciones</div>
+      <div class="navlink" data-v="asistencia" onclick="nav('asistencia')"><span class="ic">🗓️</span> Asistencia</div>
+      <div class="navlink" data-v="reportes" onclick="nav('reportes')"><span class="ic">📊</span> Reportes</div>
+    </nav>
+    <div class="side-foot">
+      <button class="logout" onclick="salir()">↩ Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb"><h2 id="crumbT">Inicio</h2><p id="crumbS">Panel general de la institución</p></div>
+      <div class="topbar-right">
+        <div class="fecha"><div class="d" id="fD">—</div><div class="h" id="fH">—</div></div>
+        <div class="who">👤 <span id="who">—</span></div>
+      </div>
+    </header>
+
+    <div class="scroll">
+
+      <!-- INICIO -->
+      <section class="view on" id="v-inicio">
+        <div class="secTitle">Resumen de la institución</div>
+        <div class="stats" id="stats"></div>
+        <div class="secTitle">Últimas calificaciones asentadas</div>
+        <table class="ledger">
+          <thead><tr><th>Estudiante</th><th>Materia</th><th>Periodo</th><th>Nota</th><th>Resultado</th></tr></thead>
+          <tbody id="dashNotas"></tbody>
+        </table>
+      </section>
+
+      <!-- ESTUDIANTES -->
+      <section class="view" id="v-estudiantes">
+        <div class="barTop">
+          <input class="search" id="bEst" placeholder="Buscar por nombre o documento…" oninput="pintaEst()">
+          <button class="btn btn-ocre" onclick="formEst()">＋ Nuevo estudiante</button>
+        </div>
+        <table class="ledger">
+          <thead><tr><th>Nombre completo</th><th>Documento</th><th>Nacimiento</th><th>Promedio</th><th>Estado</th><th></th></tr></thead>
+          <tbody id="tbEst"></tbody>
+        </table>
+      </section>
+
+      <!-- DOCENTES -->
+      <section class="view" id="v-docentes">
+        <div class="barTop">
+          <input class="search" id="bDoc" placeholder="Buscar por nombre o especialidad…" oninput="pintaDoc()">
+          <button class="btn btn-ocre" onclick="formDoc()">＋ Nuevo docente</button>
+        </div>
+        <table class="ledger">
+          <thead><tr><th>Nombre completo</th><th>Especialidad</th><th>Teléfono</th><th>Correo</th><th>Materias</th><th></th></tr></thead>
+          <tbody id="tbDoc"></tbody>
+        </table>
+      </section>
+
+      <!-- MATERIAS -->
+      <section class="view" id="v-materias">
+        <div class="barTop">
+          <div></div>
+          <button class="btn btn-ocre" onclick="formMat()">＋ Nueva materia</button>
+        </div>
+        <table class="ledger">
+          <thead><tr><th>Materia</th><th>Intensidad</th><th>Docente asignado</th><th>Promedio</th><th></th></tr></thead>
+          <tbody id="tbMat"></tbody>
+        </table>
+      </section>
+
+      <!-- NOTAS -->
+      <section class="view" id="v-notas">
+        <div class="barTop">
+          <select class="search" id="bNota" onchange="pintaNotas()" style="max-width:260px">
+            <option value="">Todos los periodos</option>
+            <option>2024-1</option><option>2024-2</option><option>2024-3</option><option>2024-4</option>
+            <option>2025-1</option><option>2025-2</option><option>2025-3</option><option>2025-4</option>
+          </select>
+          <button class="btn btn-ocre" onclick="formNota()">✒️ Asentar nota</button>
+        </div>
+        <table class="ledger">
+          <thead><tr><th>Estudiante</th><th>Materia</th><th>Periodo</th><th>Nota</th><th>Resultado</th><th></th></tr></thead>
+          <tbody id="tbNota"></tbody>
+        </table>
+      </section>
+
+      <!-- ASISTENCIA -->
+      <section class="view" id="v-asistencia">
+        <div class="barTop">
+          <input class="search" type="date" id="bAsi" onchange="pintaAsi()" style="max-width:220px">
+          <button class="btn btn-ocre" onclick="formAsi()">🗓️ Registrar asistencia</button>
+        </div>
+        <table class="ledger">
+          <thead><tr><th>Estudiante</th><th>Fecha</th><th>Estado</th><th>Observación</th><th></th></tr></thead>
+          <tbody id="tbAsi"></tbody>
+        </table>
+      </section>
+
+      <!-- REPORTES -->
+      <section class="view" id="v-reportes">
+        <div class="secTitle">Diez reportes institucionales</div>
+        <div class="repGrid" id="reps"></div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- MODAL -->
+<div class="mbg" id="mbg">
+  <div class="mcard">
+    <div class="mcard-head"><span id="mT"></span><button class="x" onclick="cerrar()">×</button></div>
+    <div class="mcard-body" id="mB"></div>
+    <div class="mcard-foot" id="mF"></div>
+  </div>
+</div>
+
+<script>
+/* ═══ ALMACENAMIENTO ═══ */
+const G=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}};
+const S=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const hoy=()=>new Date().toISOString().slice(0,10);
+
+const DB={
+  est:()=>G('ie_est',[]), doc:()=>G('ie_doc',[]), mat:()=>G('ie_mat',[]),
+  nota:()=>G('ie_nota',[]), asi:()=>G('ie_asi',[]),
+  users:()=>G('ie_users',[{user:'profe',pin:'2024',nombre:'Coordinación Académica'}])
+};
+const setEst=v=>S('ie_est',v), setDoc=v=>S('ie_doc',v), setMat=v=>S('ie_mat',v),
+      setNota=v=>S('ie_nota',v), setAsi=v=>S('ie_asi',v);
+
+/* ═══ LOGIN ═══ */
+document.getElementById('lpin').addEventListener('keydown',e=>{if(e.key==='Enter')entrar()});
+function entrar(){
+  const v=document.getElementById('lpin').value.trim();
+  const u=DB.users().find(x=>x.pin===v||x.user===v);
+  if(u){S('ie_session',u);abrirApp(u)}
+  else{
+    const el=document.getElementById('lpin');el.classList.add('bad');
+    document.getElementById('lerr').textContent='Clave incorrecta. Intente nuevamente.';
+    setTimeout(()=>el.classList.remove('bad'),400);
+  }
+}
+function abrirApp(u){
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').classList.add('on');
+  document.getElementById('who').textContent=u.nombre||u.user;
+  nav('inicio');
+}
+function salir(){
+  modal('Cerrar sesión','¿Desea salir del sistema?',[
+    {t:'Cancelar',c:'btn-ghost',f:cerrar},
+    {t:'Salir',c:'btn-vino',f:()=>{S('ie_session',null);location.reload()}}
+  ]);
+}
+
+/* ═══ RELOJ ═══ */
+function reloj(){
+  const n=new Date();
+  const dias=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const mes=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  document.getElementById('fD').textContent=dias[n.getDay()]+', '+n.getDate()+' de '+mes[n.getMonth()];
+  document.getElementById('fH').textContent=n.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
+}
+setInterval(reloj,1000);reloj();
+
+/* ═══ NAVEGACIÓN ═══ */
+const TITULOS={
+  inicio:['Inicio','Panel general de la institución'],
+  estudiantes:['Estudiantes','Registro y administración del alumnado'],
+  docentes:['Docentes','Cuerpo profesoral de la institución'],
+  materias:['Materias','Asignaturas y su intensidad horaria'],
+  notas:['Calificaciones','Libro de notas por periodo'],
+  asistencia:['Asistencia','Control diario de asistencia'],
+  reportes:['Reportes','Estadísticas e indicadores académicos']
+};
+function nav(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.navlink').forEach(x=>x.classList.remove('on'));
+  document.getElementById('v-'+v).classList.add('on');
+  document.querySelector(`.navlink[data-v="${v}"]`).classList.add('on');
+  document.getElementById('crumbT').textContent=TITULOS[v][0];
+  document.getElementById('crumbS').textContent=TITULOS[v][1];
+  if(v==='inicio')pintaInicio();
+  if(v==='estudiantes')pintaEst();
+  if(v==='docentes')pintaDoc();
+  if(v==='materias')pintaMat();
+  if(v==='notas')pintaNotas();
+  if(v==='asistencia')pintaAsi();
+  if(v==='reportes')pintaReportes();
+}
+
+/* ═══ HELPERS ═══ */
+const nEst=id=>{const e=DB.est().find(x=>x.id===id);return e?e.nombre+' '+e.apellido:'—'};
+const nMat=id=>{const m=DB.mat().find(x=>x.id===id);return m?m.nombre:'—'};
+const nDoc=id=>{const d=DB.doc().find(x=>x.id===id);return d?d.nombre+' '+d.apellido:'Sin asignar'};
+function promEst(id){const ns=DB.nota().filter(n=>n.estId===id);return ns.length?(ns.reduce((a,n)=>a+ +n.nota,0)/ns.length).toFixed(2):null}
+function estadoEst(id){const p=promEst(id);return p===null?'none':(+p>=3?'apro':'repro')}
+function pctAsi(id){const r=DB.asi().filter(a=>a.estId===id);return r.length?Math.round(r.filter(a=>a.estado==='presente').length/r.length*100):null}
+function selloEstado(s){return s==='apro'?'<span class="sello s-apro">Aprobado</span>':s==='repro'?'<span class="sello s-repro">Reprobado</span>':'<span class="sello s-none">Sin notas</span>'}
+function selloAsi(e){return e==='presente'?'<span class="sello s-pres">Presente</span>':e==='ausente'?'<span class="sello s-aus">Ausente</span>':'<span class="sello s-tard">Tardanza</span>'}
+function emptyRow(cols,txt){return `<tr><td colspan="${cols}"><div class="empty"><div class="big">📭</div>${txt}</div></td></tr>`}
+
+/* ═══ TOAST / MODAL ═══ */
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2500)}
+function modal(title,body,btns){
+  document.getElementById('mT').textContent=title;
+  document.getElementById('mB').innerHTML=body;
+  const f=document.getElementById('mF');f.innerHTML='';
+  (btns||[]).forEach(b=>{const x=document.createElement('button');x.className='btn '+b.c;x.textContent=b.t;x.onclick=b.f;f.appendChild(x)});
+  document.getElementById('mbg').classList.add('on');
+}
+function cerrar(){document.getElementById('mbg').classList.remove('on')}
+
+/* ═══ INICIO ═══ */
+function pintaInicio(){
+  const ne=DB.est().length,nd=DB.doc().length,nm=DB.mat().length,notas=DB.nota();
+  const pg=notas.length?(notas.reduce((a,n)=>a+ +n.nota,0)/notas.length).toFixed(2):'0.00';
+  const apr=DB.est().filter(e=>estadoEst(e.id)==='apro').length;
+  const asi=DB.asi();const pa=asi.length?Math.round(asi.filter(a=>a.estado==='presente').length/asi.length*100):0;
+  document.getElementById('stats').innerHTML=`
+    <div class="stat"><div class="ic">🧑‍🎓</div><div class="v">${ne}</div><div class="l">Estudiantes</div></div>
+    <div class="stat"><div class="ic">👩‍🏫</div><div class="v">${nd}</div><div class="l">Docentes</div></div>
+    <div class="stat"><div class="ic">📚</div><div class="v">${nm}</div><div class="l">Materias</div></div>
+    <div class="stat"><div class="ic">✒️</div><div class="v">${pg}</div><div class="l">Promedio general</div></div>
+    <div class="stat"><div class="ic">🎖️</div><div class="v">${apr}</div><div class="l">Aprobados</div></div>
+    <div class="stat"><div class="ic">🗓️</div><div class="v">${pa}%</div><div class="l">Asistencia</div></div>`;
+  const ult=[...notas].slice(-6).reverse();
+  document.getElementById('dashNotas').innerHTML=ult.length?ult.map(n=>{
+    const ok=+n.nota>=3;
+    return `<tr><td>${nEst(n.estId)}</td><td>${nMat(n.matId)}</td><td>${n.periodo}</td>
+      <td><span class="nota-num ${ok?'nota-ok':'nota-bad'}">${(+n.nota).toFixed(1)}</span></td>
+      <td>${ok?'<span class="sello s-apro">Aprobado</span>':'<span class="sello s-repro">Reprobado</span>'}</td></tr>`;
+  }).join(''):emptyRow(5,'Aún no se han asentado calificaciones.');
+}
+
+/* ═══ ESTUDIANTES ═══ */
+function pintaEst(){
+  const q=(document.getElementById('bEst').value||'').toLowerCase();
+  let l=DB.est();if(q)l=l.filter(e=>(e.nombre+' '+e.apellido+' '+e.doc).toLowerCase().includes(q));
+  l.sort((a,b)=>(a.apellido||'').localeCompare(b.apellido||''));
+  document.getElementById('tbEst').innerHTML=l.length?l.map(e=>{
+    const p=promEst(e.id),s=estadoEst(e.id);
+    return `<tr>
+      <td><strong>${e.nombre} ${e.apellido}</strong></td>
+      <td>${e.doc}</td><td>${e.fecha||'—'}</td>
+      <td><span class="nota-num ${p&&+p>=3?'nota-ok':p?'nota-bad':''}">${p||'—'}</span></td>
+      <td>${selloEstado(s)}</td>
+      <td><div class="acts">
+        <button class="icobtn" onclick="verEst('${e.id}')" title="Ver">👁</button>
+        <button class="icobtn" onclick="formEst('${e.id}')" title="Editar">✏️</button>
+        <button class="icobtn del" onclick="delEst('${e.id}')" title="Eliminar">🗑</button>
+      </div></td></tr>`;
+  }).join(''):emptyRow(6,'No hay estudiantes registrados. Agregue el primero.');
+}
+function verEst(id){
+  const e=DB.est().find(x=>x.id===id);if(!e)return;
+  const ns=DB.nota().filter(n=>n.estId===id);
+  const notasHtml=ns.length?ns.map(n=>`<div class="detail-row"><span class="k">${nMat(n.matId)} · ${n.periodo}</span><span class="v ${+n.nota>=3?'nota-ok':'nota-bad'}">${(+n.nota).toFixed(1)}</span></div>`).join(''):'<p style="color:#9a8c6a;font-style:italic">Sin calificaciones registradas.</p>';
+  modal(e.nombre+' '+e.apellido,`
+    <div class="detail-row"><span class="k">Documento</span><span class="v">${e.doc}</span></div>
+    <div class="detail-row"><span class="k">Fecha de nacimiento</span><span class="v">${e.fecha||'—'}</span></div>
+    <div class="detail-row"><span class="k">Promedio</span><span class="v">${promEst(id)||'—'} ${selloEstado(estadoEst(id))}</span></div>
+    <div class="detail-row"><span class="k">Asistencia</span><span class="v">${pctAsi(id)!==null?pctAsi(id)+'%':'—'}</span></div>
+    <div class="secTitle" style="margin:18px 0 10px">Calificaciones</div>
+    ${notasHtml}
+  `,[{t:'Editar',c:'btn-pri',f:()=>{cerrar();formEst(id)}},{t:'Cerrar',c:'btn-ghost',f:cerrar}]);
+}
+function formEst(id){
+  const e=id?DB.est().find(x=>x.id===id):{};
+  modal(id?'Editar estudiante':'Nuevo estudiante',`
+    <div class="fg"><label>Nombre</label><input id="i-nombre" value="${e.nombre||''}" placeholder="Nombre"></div>
+    <div class="fg"><label>Apellido</label><input id="i-apellido" value="${e.apellido||''}" placeholder="Apellido"></div>
+    <div class="fg-row">
+      <div class="fg"><label>Documento</label><input id="i-doc" value="${e.doc||''}" placeholder="N° documento"></div>
+      <div class="fg"><label>Fecha de nacimiento</label><input id="i-fecha" type="date" value="${e.fecha||''}"></div>
+    </div>
+  `,[{t:'Cancelar',c:'btn-ghost',f:cerrar},{t:'Guardar',c:'btn-pri',f:()=>saveEst(id)}]);
+}
+function saveEst(id){
+  const nombre=val('i-nombre'),apellido=val('i-apellido'),doc=val('i-doc'),fecha=val('i-fecha');
+  if(!nombre||!apellido||!doc)return toast('⚠️ Complete nombre, apellido y documento');
+  let l=DB.est();
+  if(DB.est().some(x=>x.doc===doc&&x.id!==id))return toast('⚠️ Ya existe un estudiante con ese documento');
+  if(id)l=l.map(x=>x.id===id?{...x,nombre,apellido,doc,fecha}:x);
+  else l.push({id:uid(),nombre,apellido,doc,fecha});
+  setEst(l);cerrar();pintaEst();toast(id?'✅ Estudiante actualizado':'✅ Estudiante registrado');
+}
+function delEst(id){
+  modal('Eliminar estudiante','Se eliminarán también sus notas y asistencia. ¿Continuar?',[
+    {t:'Cancelar',c:'btn-ghost',f:cerrar},
+    {t:'Eliminar',c:'btn-vino',f:()=>{
+      setEst(DB.est().filter(x=>x.id!==id));
+      setNota(DB.nota().filter(n=>n.estId!==id));
+      setAsi(DB.asi().filter(a=>a.estId!==id));
+      cerrar();pintaEst();toast('🗑 Estudiante eliminado')}}
+  ]);
+}
+
+/* ═══ DOCENTES ═══ */
+function pintaDoc(){
+  const q=(document.getElementById('bDoc').value||'').toLowerCase();
+  let l=DB.doc();if(q)l=l.filter(d=>(d.nombre+' '+d.apellido+' '+d.esp).toLowerCase().includes(q));
+  document.getElementById('tbDoc').innerHTML=l.length?l.map(d=>{
+    const ms=DB.mat().filter(m=>m.docId===d.id).map(m=>m.nombre).join(', ')||'—';
+    return `<tr>
+      <td><strong>${d.nombre} ${d.apellido}</strong></td>
+      <td><span class="sello s-none">${d.esp||'—'}</span></td>
+      <td>${d.tel||'—'}</td><td>${d.email||'—'}</td><td>${ms}</td>
+      <td><div class="acts">
+        <button class="icobtn" onclick="formDoc('${d.id}')">✏️</button>
+        <button class="icobtn del" onclick="delDoc('${d.id}')">🗑</button>
+      </div></td></tr>`;
+  }).join(''):emptyRow(6,'No hay docentes registrados.');
+}
+function formDoc(id){
+  const d=id?DB.doc().find(x=>x.id===id):{};
+  modal(id?'Editar docente':'Nuevo docente',`
+    <div class="fg-row">
+      <div class="fg"><label>Nombre</label><input id="i-nombre" value="${d.nombre||''}"></div>
+      <div class="fg"><label>Apellido</label><input id="i-apellido" value="${d.apellido||''}"></div>
+    </div>
+    <div class="fg"><label>Especialidad</label><input id="i-esp" value="${d.esp||''}" placeholder="Ej: Matemáticas"></div>
+    <div class="fg-row">
+      <div class="fg"><label>Teléfono</label><input id="i-tel" value="${d.tel||''}"></div>
+      <div class="fg"><label>Correo</label><input id="i-email" type="email" value="${d.email||''}"></div>
+    </div>
+  `,[{t:'Cancelar',c:'btn-ghost',f:cerrar},{t:'Guardar',c:'btn-pri',f:()=>saveDoc(id)}]);
+}
+function saveDoc(id){
+  const nombre=val('i-nombre'),apellido=val('i-apellido'),esp=val('i-esp'),tel=val('i-tel'),email=val('i-email');
+  if(!nombre||!apellido)return toast('⚠️ Complete nombre y apellido');
+  let l=DB.doc();
+  if(id)l=l.map(x=>x.id===id?{...x,nombre,apellido,esp,tel,email}:x);
+  else l.push({id:uid(),nombre,apellido,esp,tel,email});
+  setDoc(l);cerrar();pintaDoc();toast(id?'✅ Docente actualizado':'✅ Docente registrado');
+}
+function delDoc(id){
+  modal('Eliminar docente','¿Desea eliminar este docente? Las materias quedarán sin asignar.',[
+    {t:'Cancelar',c:'btn-ghost',f:cerrar},
+    {t:'Eliminar',c:'btn-vino',f:()=>{
+      setDoc(DB.doc().filter(x=>x.id!==id));
+      setMat(DB.mat().map(m=>m.docId===id?{...m,docId:''}:m));
+      cerrar();pintaDoc();toast('🗑 Docente eliminado')}}
+  ]);
+}
+
+/* ═══ MATERIAS ═══ */
+function pintaMat(){
+  const l=DB.mat();
+  document.getElementById('tbMat').innerHTML=l.length?l.map(m=>{
+    const ns=DB.nota().filter(n=>n.matId===m.id);
+    const p=ns.length?(ns.reduce((a,n)=>a+ +n.nota,0)/ns.length).toFixed(2):'—';
+    return `<tr>
+      <td><strong>📚 ${m.nombre}</strong></td>
+      <td>${m.horas} h/semana</td><td>${nDoc(m.docId)}</td>
+      <td><span class="nota-num">${p}</span></td>
+      <td><div class="acts">
+        <button class="icobtn" onclick="formMat('${m.id}')">✏️</button>
+        <button class="icobtn del" onclick="delMat('${m.id}')">🗑</button>
+      </div></td></tr>`;
+  }).join(''):emptyRow(5,'No hay materias registradas.');
+}
+function formMat(id){
+  const m=id?DB.mat().find(x=>x.id===id):{};
+  const ops=DB.doc().map(d=>`<option value="${d.id}" ${m.docId===d.id?'selected':''}>${d.nombre} ${d.apellido}</option>`).join('');
+  modal(id?'Editar materia':'Nueva materia',`
+    <div class="fg"><label>Nombre de la materia</label><input id="i-nombre" value="${m.nombre||''}" placeholder="Ej: Matemáticas"></div>
+    <div class="fg-row">
+      <div class="fg"><label>Intensidad horaria (h/sem)</label><input id="i-horas" type="number" min="1" max="40" value="${m.horas||''}"></div>
+      <div class="fg"><label>Docente asignado</label><select id="i-doc"><option value="">Sin asignar</option>${ops}</select></div>
+    </div>
+  `,[{t:'Cancelar',c:'btn-ghost',f:cerrar},{t:'Guardar',c:'btn-pri',f:()=>saveMat(id)}]);
+}
+function saveMat(id){
+  const nombre=val('i-nombre'),horas=val('i-horas'),docId=val('i-doc');
+  if(!nombre)return toast('⚠️ Escriba el nombre de la materia');
+  let l=DB.mat();
+  if(id)l=l.map(x=>x.id===id?{...x,nombre,horas,docId}:x);
+  else l.push({id:uid(),nombre,horas:horas||0,docId});
+  setMat(l);cerrar();pintaMat();toast(id?'✅ Materia actualizada':'✅ Materia registrada');
+}
+function delMat(id){
+  modal('Eliminar materia','Se eliminarán también las notas de esta materia. ¿Continuar?',[
+    {t:'Cancelar',c:'btn-ghost',f:cerrar},
+    {t:'Eliminar',c:'btn-vino',f:()=>{
+      setMat(DB.mat().filter(x=>x.id!==id));
+      setNota(DB.nota().filter(n=>n.matId!==id));
+      cerrar();pintaMat();toast('🗑 Materia eliminada')}}
+  ]);
+}
+
+/* ═══ NOTAS ═══ */
+function pintaNotas(){
+  const f=document.getElementById('bNota').value;
+  let l=DB.nota();if(f)l=l.filter(n=>n.periodo===f);l=[...l].reverse();
+  document.getElementById('tbNota').innerHTML=l.length?l.map(n=>{
+    const ok=+n.nota>=3;
+    return `<tr>
+      <td><strong>${nEst(n.estId)}</strong></td><td>${nMat(n.matId)}</td><td>${n.periodo}</td>
+      <td><span class="nota-num ${ok?'nota-ok':'nota-bad'}">${(+n.nota).toFixed(1)}</span></td>
+      <td>${ok?'<span class="sello s-apro">Aprobado</span>':'<span class="sello s-repro">Reprobado</span>'}</td>
+      <td><div class="acts"><button class="icobtn del" onclick="delNota('${n.id}')">🗑</button></div></td></tr>`;
+  }).join(''):emptyRow(6,'No hay calificaciones en este periodo.');
+}
+function formNota(){
+  if(!DB.est().length)return toast('⚠️ Primero registre estudiantes');
+  if(!DB.mat().length)return toast('⚠️ Primero registre materias');
+  const oe=DB.est().map(e=>`<option value="${e.id}">${e.nombre} ${e.apellido}</option>`).join('');
+  const om=DB.mat().map(m=>`<option value="${m.id}">${m.nombre}</option>`).join('');
+  modal('Asentar calificación',`
+    <div class="fg"><label>Estudiante</label><select id="i-est">${oe}</select></div>
+    <div class="fg"><label>Materia</label><select id="i-mat">${om}</select></div>
+    <div class="fg-row">
+      <div class="fg"><label>Periodo</label><select id="i-per">
+        <option>2024-1</option><option>2024-2</option><option>2024-3</option><option>2024-4</option>
+        <option>2025-1</option><option>2025-2</option><option>2025-3</option><option>2025-4</option>
+      </select></div>
+      <div class="fg"><label>Nota (0.0 – 5.0)</label><input id="i-nota" type="number" min="0" max="5" step="0.1" placeholder="Ej: 4.2"></div>
+    </div>
+  `,[{t:'Cancelar',c:'btn-ghost',f:cerrar},{t:'Asentar',c:'btn-pri',f:saveNota}]);
+}
+function saveNota(){
+  const estId=val('i-est'),matId=val('i-mat'),periodo=val('i-per'),nota=val('i-nota');
+  if(!estId||!matId||!nota)return toast('⚠️ Complete todos los campos');
+  const n=+nota;if(isNaN(n)||n<0||n>5)return toast('⚠️ La nota debe estar entre 0.0 y 5.0');
+  let l=DB.nota();
+  if(l.some(x=>x.estId===estId&&x.matId===matId&&x.periodo===periodo))return toast('⚠️ Ya existe esa nota (estudiante/materia/periodo)');
+  l.push({id:uid(),estId,matId,periodo,nota:n.toFixed(1),fecha:hoy()});
+  setNota(l);cerrar();pintaNotas();toast('✅ Calificación asentada');
+}
+function delNota(id){
+  modal('Eliminar nota','¿Desea eliminar esta calificación?',[
+    {t:'Cancelar',c:'btn-ghost',f:cerrar},
+    {t:'Eliminar',c:'btn-vino',f:()=>{setNota(DB.nota().filter(n=>n.id!==id));cerrar();pintaNotas();toast('🗑 Nota eliminada')}}
+  ]);
+}
+
+/* ═══ ASISTENCIA ═══ */
+function pintaAsi(){
+  const f=document.getElementById('bAsi').value;
+  let l=DB.asi();if(f)l=l.filter(a=>a.fecha===f);l=[...l].reverse();
+  document.getElementById('tbAsi').innerHTML=l.length?l.map(a=>`
+    <tr><td><strong>${nEst(a.estId)}</strong></td><td>${a.fecha}</td>
+    <td>${selloAsi(a.estado)}</td><td>${a.obs||'—'}</td>
+    <td><div class="acts"><button class="icobtn del" onclick="delAsi('${a.id}')">🗑</button></div></td></tr>`
+  ).join(''):emptyRow(5,'No hay registros de asistencia.');
+}
+function formAsi(){
+  if(!DB.est().length)return toast('⚠️ Primero registre estudiantes');
+  const oe=DB.est().map(e=>`<option value="${e.id}">${e.nombre} ${e.apellido}</option>`).join('');
+  modal('Registrar asistencia',`
+    <div class="fg"><label>Estudiante</label><select id="i-est">${oe}</select></div>
+    <div class="fg-row">
+      <div class="fg"><label>Fecha</label><input id="i-fecha" type="date" value="${hoy()}"></div>
+      <div class="fg"><label>Estado</label><select id="i-estado">
+        <option value="presente">Presente</option><option value="ausente">Ausente</option><option value="tardanza">Tardanza</option>
+      </select></div>
+    </div>
+    <div class="fg"><label>Observación (opcional)</label><input id="i-obs" placeholder="Ej: presentó excusa médica"></div>
+  `,[{t:'Cancelar',c:'btn-ghost',f:cerrar},{t:'Registrar',c:'btn-pri',f:saveAsi}]);
+}
+function saveAsi(){
+  const estId=val('i-est'),fecha=val('i-fecha'),estado=val('i-estado'),obs=val('i-obs');
+  if(!estId||!fecha)return toast('⚠️ Seleccione estudiante y fecha');
+  let l=DB.asi();
+  if(l.some(a=>a.estId===estId&&a.fecha===fecha))return toast('⚠️ Ya hay registro para ese estudiante en esa fecha');
+  l.push({id:uid(),estId,fecha,estado,obs});
+  setAsi(l);cerrar();pintaAsi();toast('✅ Asistencia registrada');
+}
+function delAsi(id){
+  modal('Eliminar registro','¿Desea eliminar este registro?',[
+    {t:'Cancelar',c:'btn-ghost',f:cerrar},
+    {t:'Eliminar',c:'btn-vino',f:()=>{setAsi(DB.asi().filter(a=>a.id!==id));cerrar();pintaAsi();toast('🗑 Registro eliminado')}}
+  ]);
+}
+
+/* ═══ REPORTES ═══ */
+function bars(rows,max,color){
+  return rows.length?rows.map(r=>`<div class="bar">
+    <div class="bar-l"><span class="nm">${r.l}</span><span class="vl">${r.v}</span></div>
+    <div class="bar-t"><div class="bar-f" style="width:${max?Math.round(r.n/max*100):0}%;background:${color}"></div></div>
+  </div>`).join(''):'<p style="color:#9a8c6a;font-style:italic">Sin datos.</p>';
+}
+function pintaReportes(){
+  const est=DB.est(),mat=DB.mat(),doc=DB.doc(),nota=DB.nota(),asi=DB.asi();
+  // 1
+  const r1=est.map(e=>{const p=promEst(e.id);return{l:e.nombre+' '+e.apellido,v:p||'—',n:+p||0}}).sort((a,b)=>b.n-a.n);
+  // 2
+  const r2=mat.map(m=>{const ns=nota.filter(n=>n.matId===m.id);const p=ns.length?(ns.reduce((a,n)=>a+ +n.nota,0)/ns.length):0;return{l:m.nombre,v:p?p.toFixed(2):'—',n:p}}).sort((a,b)=>b.n-a.n);
+  // 3
+  const apr=est.filter(e=>estadoEst(e.id)==='apro').length,rep=est.filter(e=>estadoEst(e.id)==='repro').length,sn=est.filter(e=>estadoEst(e.id)==='none').length;
+  // 4
+  const r4=doc.map(d=>{const c=mat.filter(m=>m.docId===d.id).length;return{l:d.nombre+' '+d.apellido,v:c+' mat.',n:c}}).sort((a,b)=>b.n-a.n);
+  // 5
+  const r5=[...r2].slice(0,5);
+  // 6 historial
+  const hist=est.filter(e=>nota.some(n=>n.estId===e.id));
+  // 7
+  const r7=est.map(e=>{const p=pctAsi(e.id);return{l:e.nombre+' '+e.apellido,v:p!==null?p+'%':'—',n:p||0}}).sort((a,b)=>b.n-a.n);
+  // 8
+  const r8=est.filter(e=>{const p=promEst(e.id);return p&&+p>=4}).map(e=>({n:e.nombre+' '+e.apellido,p:promEst(e.id)})).sort((a,b)=>b.p-a.p);
+  // 9
+  const r9=mat.map(m=>{const c=[...new Set(nota.filter(n=>n.matId===m.id).map(n=>n.estId))].length;return{l:m.nombre,v:c+' est.',n:c}}).sort((a,b)=>b.n-a.n);
+  // 10
+  const pg=nota.length?(nota.reduce((a,n)=>a+ +n.nota,0)/nota.length).toFixed(2):'0.00';
+  const ta=nota.length?Math.round(nota.filter(n=>+n.nota>=3).length/nota.length*100):0;
+
+  document.getElementById('reps').innerHTML=`
+    <div class="rep"><div class="rep-n">1</div><h3>Promedio por estudiante</h3>${bars(r1,5,'var(--pizarra)')}</div>
+    <div class="rep"><div class="rep-n">2</div><h3>Promedio por materia</h3>${bars(r2,5,'var(--verde)')}</div>
+    <div class="rep"><div class="rep-n">3</div><h3>Aprobados / Reprobados</h3>
+      <div class="twocol">
+        <div class="cbox" style="background:rgba(63,111,74,.12)"><div class="n" style="color:var(--verde)">${apr}</div><div class="c" style="color:var(--verde)">Aprobados</div></div>
+        <div class="cbox" style="background:rgba(138,51,36,.1)"><div class="n" style="color:var(--vino)">${rep}</div><div class="c" style="color:var(--vino)">Reprobados</div></div>
+      </div>${sn?`<p style="text-align:center;margin-top:10px;color:#7d7355;font-style:italic">${sn} sin notas</p>`:''}</div>
+    <div class="rep"><div class="rep-n">4</div><h3>Docentes con más cursos</h3>${bars(r4,Math.max(...r4.map(x=>x.n),1),'var(--ocre)')}</div>
+    <div class="rep"><div class="rep-n">5</div><h3>Materias con mejor rendimiento</h3>${bars(r5,5,'var(--ocre-cl)')}</div>
+    <div class="rep"><div class="rep-n">6</div><h3>Historial académico</h3>
+      <div class="listrep">${hist.length?hist.map(e=>{const ns=nota.filter(n=>n.estId===e.id);const p=promEst(e.id);
+        return `<div class="li"><span>${e.nombre} ${e.apellido}<br><small style="color:#7d7355">${ns.map(n=>nMat(n.matId)+': '+(+n.nota).toFixed(1)).join(' · ')}</small></span><span>${selloEstado(estadoEst(e.id))}</span></div>`;
+      }).join(''):'<p style="color:#9a8c6a;font-style:italic">Sin datos.</p>'}</div></div>
+    <div class="rep"><div class="rep-n">7</div><h3>Asistencia por estudiante</h3>${bars(r7,100,'#0891b2')}</div>
+    <div class="rep"><div class="rep-n">8</div><h3>Estudiantes destacados (≥ 4.0)</h3>
+      <div class="listrep">${r8.length?r8.map((d,i)=>`<div class="li"><span>${['🥇','🥈','🥉'][i]||'🏅'} ${d.n}</span><span class="sello s-apro">${(+d.p).toFixed(2)}</span></div>`).join(''):'<p style="color:#9a8c6a;font-style:italic">Ninguno con promedio ≥ 4.0.</p>'}</div></div>
+    <div class="rep"><div class="rep-n">9</div><h3>Cursos con más estudiantes</h3>${bars(r9,Math.max(...r9.map(x=>x.n),1),'var(--verde)')}</div>
+    <div class="rep"><div class="rep-n">10</div><h3>Promedio general institucional</h3>
+      <div class="repBig"><div class="num">${pg}</div><div class="cap">Tasa de aprobación: ${ta}% · ${nota.length} notas registradas</div></div></div>
+  `;
+}
+
+/* ═══ UTIL ═══ */
+function val(id){const e=document.getElementById(id);return e?e.value.trim():''}
+
+/* ═══ INIT ═══ */
+(function(){const s=G('ie_session',null);if(s&&(s.user||s.pin))abrirApp(s)})();
+</script>
+</body>
+</html>
